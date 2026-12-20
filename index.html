@@ -78,7 +78,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f6d7
 .barber-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:12px 0}.barber-option{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:70px;padding:13px 15px;text-align:left;border:1px solid #80643b;border-radius:12px;background:linear-gradient(145deg,#211b13,#14120f);color:#f8f2e9;cursor:pointer}.barber-option strong{color:#f0d394;font-size:16px}.barber-option small{color:#c8bba6;font-size:12px}.barber-option[aria-pressed="true"]{border-color:#f2d18a;background:linear-gradient(145deg,#49351b,#281f14);box-shadow:0 0 0 2px #eac77d30}.barber-option:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:650px){.barber-choices{grid-template-columns:1fr 1fr;gap:8px}.barber-option{min-height:64px;padding:10px}.barber-option strong{font-size:14px}.barber-option small{font-size:11px}}
 </style>
-<style>.wizard-step:not([hidden]){animation:none!important}</style>
+<style>
+.wizard-step:not([hidden]){animation:none!important}
+.group-booking{margin:18px 0;padding:16px;border:1px solid #80643b;border-radius:14px;background:#171511}
+.group-person{display:grid;gap:8px;margin-bottom:14px}
+.group-person select{width:100%;padding:12px;border:1px solid #80643b;border-radius:9px;background:#171511;color:#f8f2e9;font:inherit}
+.group-booking button{margin:5px 0}
+#groupTotal{color:#f0d394;font-weight:700;white-space:pre-line}
+#groupContinue:disabled,#addPerson:disabled{opacity:.45;cursor:not-allowed}
+</style>
 <style>
 .gestione-banner{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;background:linear-gradient(90deg,#b98842,#f5dc9b,#b98842);color:#100c07;text-align:center;font-size:13px;font-weight:800;letter-spacing:.2em}
 .gestione-note{margin:0 auto 28px;padding:12px 18px;max-width:max-content;border:1px solid #c59a58;border-radius:999px;color:#f5dba5;text-align:center;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
@@ -95,7 +103,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f6d7
 <div class="wizard-step" data-step="0"><h3>1. Scegli il giorno</h3><div class="day-picker" id="dayPicker" aria-label="Agenda e scelta del giorno"></div><input id="date" type="date" aria-label="Giorno scelto" hidden><p class="hint">Tocca un giorno per vedere subito i barbieri. Gli orari appariranno dopo la scelta del barbiere.</p></div>
 <div class="wizard-step" data-step="1" hidden><h3>2. Scegli il barbiere</h3><p class="hint" id="selectedDay"></p><div id="barberChoices" class="barber-choices" role="group" aria-label="Scegli il barbiere"></div><select id="barberChoice" class="barber-choice" aria-label="Scegli il barbiere" hidden disabled><option>Caricamento barbieri...</option></select><p class="hint" id="barberStatus" role="status" aria-live="polite">Verifica disponibilità in corso…</p><button class="wizard-back" type="button" data-back="0">← Indietro al calendario</button></div>
 <div class="wizard-step" data-step="2" hidden><h3>3. Scegli l'orario</h3><p class="hint" id="selectedSlot"></p><div class="slotgrid" id="slots"></div><p class="hint" id="slotStatus" role="status" aria-live="polite"></p><button class="wizard-back" type="button" data-back="1">← Indietro ai barbieri</button></div>
-<div class="wizard-step" data-step="3" hidden><h3>4. Scegli il servizio</h3><div class="wizard-services" id="wizardServices"></div><p class="hint" id="serviceStatus" role="status" aria-live="polite"></p><select id="service" aria-label="Servizio" hidden></select><button class="wizard-back" type="button" data-back="2">← Indietro agli orari</button></div>
+<div class="wizard-step" data-step="3" hidden><h3>4. Scegli il servizio</h3><div class="wizard-services" id="wizardServices"></div>
+<div id="groupBooking" class="group-booking" hidden>
+  <div id="groupPeople"></div>
+  <button type="button" class="wizard-back" id="addPerson">+ Aggiungi un'altra persona</button>
+  <p id="groupTotal" role="status" aria-live="polite"></p>
+  <button type="button" class="btn wizard-next" id="groupContinue">CONTINUA →</button>
+</div>
+<p class="hint" id="serviceStatus" role="status" aria-live="polite"></p><select id="service" aria-label="Servizio" hidden></select><button class="wizard-back" type="button" data-back="2">← Indietro agli orari</button></div>
 <div class="wizard-step" data-step="4" hidden><h3>5. I tuoi dati</h3><label for="customer">Nome e cognome</label><input id="customer" maxlength="80" autocomplete="name" placeholder="Nome e cognome"><label for="phone">Numero di telefono</label><input id="phone" type="tel" autocomplete="tel" placeholder="Il tuo numero"><button class="btn wizard-next" type="button" id="toSummary">CONTINUA →</button><button class="wizard-back" type="button" data-back="3">← Indietro al servizio</button></div>
 <div class="wizard-step" data-step="5" hidden><h3>6. Riepilogo della richiesta</h3><div class="wizard-summary" id="bookingSummary"></div><button class="btn wizard-next" id="send" type="button">RICHIEDI APPUNTAMENTO</button><button class="btn secondary" id="newBooking" type="button" hidden>NUOVA PRENOTAZIONE</button><button class="wizard-back" type="button" data-back="4">← Modifica i dati</button><p class="hint">La richiesta blocca provvisoriamente l’orario fino alla risposta del salone. Riceverai la conferma direttamente dal salone.</p></div>
 <p id="feedback" role="status" aria-live="polite"></p></div></section><section class="wrap" id="dove"><h2 class="sectiontitle">Dove siamo</h2><div class="details"><div class="info"><h3>VERTEX by HAMMAMI</h3><p>Via Terraglio 111<br>Frescada di Preganziol (TV), Italia</p><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=VERTEX%20by%20HAMMAMI&amp;query_place_id=ChIJ46O6CplJeUcRbBb5pm9VDqM" target="_blank" rel="noopener">APRI GOOGLE MAPS</a><p>Tel: <a href="tel:+393519552323">351 955 2323</a><br>Instagram: <a href="https://www.instagram.com/vertex_hammami/" target="_blank" rel="noopener">@vertex_hammami</a></p></div><div class="info"><h3>Orari di apertura</h3><p>Lunedì – Giovedì: 09:00 – 20:00<br>Venerdì: 09:00 – 12:00 / 14:30 – 20:00<br>Sabato: 09:00 – 20:00<br>Domenica: 09:00 – 17:00</p><p>Appuntamenti su conferma</p></div></div></section></main><footer><div class="gestione-footer">Nuova gestione</div><strong>VERTEX by HAMMAMI</strong><p>Eleganza in ogni taglio · Frescada di Preganziol</p><small>© <span id="year"></span> VERTEX · Tutti i diritti riservati</small></footer><a class="floating" href="https://wa.me/393519552323" target="_blank" rel="noopener">WhatsApp ↗</a><script>
@@ -127,6 +142,7 @@ const romeFormatter = new Intl.DateTimeFormat('en-GB', {
   hour:'2-digit', minute:'2-digit', hourCycle:'h23'
 });
 let chosen = '', selectedDate = '', step = 0, serviceChosen = false;
+let extraServices = [];
 let displayedMonth = new Date(`${italyToday()}T12:00:00Z`);
 let busyIntervals = [], availabilityVerified = false, busyRequestId = 0;
 let sending = false, completed = false;
@@ -265,12 +281,7 @@ services.forEach((s,i) => {
   btn.addEventListener('click', () => {
     if (btn.disabled || sending || completed) return;
     sel.value=String(i); serviceChosen=true;
-    if (!availabilityVerified || !fitsHours(date.value,chosen,s[2]) || slotOverlaps(date.value,chosen,s[2])) {
-      showStep(2);
-      slotStatus.textContent='Il servizio scelto richiede un altro orario. Scegli una nuova fascia disponibile.';
-      return;
-    }
-    showStep(4);
+    renderGroup(); updateServiceOptions();
   });
   serviceCards.append(btn);
 });
@@ -319,7 +330,7 @@ function renderSlots() {
   slots.replaceChildren();
   if (!date.value) return;
   const weekday=new Date(`${date.value}T12:00:00Z`).getUTCDay();
-  const duration=10;
+  const duration=serviceChosen?totalFor().minutes:10;
   const periods=weekday===5 ? [[540,720],[870,1200]] : weekday===0 ? [[540,1020]] : [[540,1200]];
   let total=0, free=0;
   for (const [start,end] of periods) {
@@ -372,10 +383,53 @@ async function refreshBusy(forDay=date.value) {
     return false;
   }
 }
+function selectedServices(primary=Number(sel.value)) {
+  return [primary,...extraServices.filter(i=>i!==null)];
+}
+function totalFor(indices=selectedServices()) {
+  return indices.reduce((a,i)=>({price:a.price+services[i][1],minutes:a.minutes+services[i][2]}),{price:0,minutes:0});
+}
+function groupAvailable() {
+  const duration=totalFor().minutes;
+  return !!(serviceChosen && extraServices.every(i=>i!==null) && availabilityVerified && chosen
+    && !isPast(date.value,chosen) && fitsHours(date.value,chosen,duration)
+    && !slotOverlaps(date.value,chosen,duration));
+}
+function renderGroup() {
+  const panel=$('groupBooking'), people=$('groupPeople');
+  panel.hidden=!serviceChosen;
+  people.replaceChildren();
+  if(!serviceChosen)return;
+  const primary=document.createElement('p');
+  primary.textContent='Persona 1 · '+services[Number(sel.value)][0];
+  people.append(primary);
+  extraServices.forEach((value,index)=>{
+    const row=document.createElement('div');row.className='group-person';
+    const label=document.createElement('label');label.textContent='Persona '+(index+2);
+    const select=document.createElement('select');select.setAttribute('aria-label','Servizio persona '+(index+2));
+    const empty=document.createElement('option');empty.value='';empty.textContent='Scegli il servizio';select.append(empty);
+    services.forEach((s,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=s[0]+' · '+s[1]+'€ · '+s[2]+' min';select.append(o);});
+    select.value=value===null?'':String(value);
+    select.addEventListener('change',()=>{extraServices[index]=select.value===''?null:Number(select.value);updateGroupTotal();updateServiceOptions();});
+    const remove=document.createElement('button');remove.type='button';remove.className='wizard-back';remove.textContent='Rimuovi persona';
+    remove.addEventListener('click',()=>{extraServices.splice(index,1);renderGroup();updateServiceOptions();});
+    row.append(label,select,remove);people.append(row);
+  });
+  updateGroupTotal();
+}
+function updateGroupTotal() {
+  const total=totalFor();
+  $('groupTotal').textContent='Totale: '+total.price.toLocaleString('it-IT',{style:'currency',currency:'EUR'})+' · '+total.minutes+' min'
+    +(extraServices.some(i=>i===null)?' Scegli il servizio per ogni persona.':!groupAvailable()?' La durata richiede un altro orario. Scegli una fascia disponibile.':'');
+  $('addPerson').disabled=extraServices.length>=2;
+  $('groupContinue').disabled=!groupAvailable();
+}
+$('addPerson').addEventListener('click',()=>{if(extraServices.length<2){extraServices.push(null);renderGroup();}});
+$('groupContinue').addEventListener('click',()=>{if(groupAvailable())showStep(4);else updateGroupTotal();});
 function updateServiceOptions() {
   let count=0;
   serviceCards.querySelectorAll('button[data-service-index]').forEach(btn=>{
-    const duration=services[Number(btn.dataset.serviceIndex)][2];
+    const duration=totalFor(selectedServices(Number(btn.dataset.serviceIndex))).minutes;
     const available=availabilityVerified && chosen && fitsHours(date.value,chosen,duration)
       && !slotOverlaps(date.value,chosen,duration) && !isPast(date.value,chosen);
     btn.disabled=!available;
@@ -386,14 +440,16 @@ function updateServiceOptions() {
   serviceStatus.textContent=availabilityVerified
     ? (count ? 'I servizi non disponibili per questo orario sono disabilitati.' : 'Nessun servizio disponibile. Torna a scegliere un orario.')
     : 'Disponibilità non verificata. Torna all’orario e riprova.';
+  if(serviceChosen)updateGroupTotal();
 }
 function fillSummary() {
-  const s=services[Number(sel.value)];
+  const indices=selectedServices(), total=totalFor(indices);
   const summary=$('bookingSummary'); summary.replaceChildren();
   const entries=[
     ['Giorno',new Date(`${date.value}T12:00:00Z`).toLocaleDateString('it-IT',{timeZone:'UTC'})],
     ['Barbiere',barberChoice.value==='first'?'Primo barbiere disponibile':barberLabel(Number(barberChoice.value))],
-    ['Orario',chosen],['Servizio',s[0]],['Prezzo',s[1]+'€'],['Durata',s[2]+' min'],
+    ['Orario',chosen],...indices.map((i,n)=>['Persona '+(n+1),services[i][0]+' · '+services[i][1]+'€']),
+    ['Prezzo totale',total.price+'€'],['Durata totale',total.minutes+' min'],
     ['Nome',$('customer').value.trim()],['Telefono',$('phone').value.trim()]
   ];
   entries.forEach(([key,value])=>{
@@ -445,7 +501,7 @@ $('toSummary').addEventListener('click',()=>{
   if (!serviceChosen || !chosen || !availabilityVerified) {
     feedback.textContent='Verifica giorno, orario e servizio.';return;
   }
-  if (!fitsHours(date.value,chosen,services[Number(sel.value)][2]) || slotOverlaps(date.value,chosen,services[Number(sel.value)][2])) {
+  if (!groupAvailable()) {
     feedback.textContent='Questo orario non è disponibile per il servizio selezionato.';return;
   }
   showStep(5);
@@ -453,28 +509,28 @@ $('toSummary').addEventListener('click',()=>{
 send.addEventListener('click',async()=>{
   if(sending || completed)return;
   const name=$('customer').value.trim(),phone=$('phone').value.trim();
-  const s=services[Number(sel.value)];
-  if(!chosen || !date.value || !serviceChosen || name.length<2 || name.length>80 || phone.length<6 || phone.length>30 || !/^[+0-9 ()-]+$/.test(phone)) {
+  const indices=selectedServices(), total=totalFor(indices);
+  if(!groupAvailable() || !chosen || !date.value || !serviceChosen || name.length<2 || name.length>80 || phone.length<6 || phone.length>30 || !/^[+0-9 ()-]+$/.test(phone)) {
     feedback.textContent='Controlla i dati della richiesta.';return;
   }
   sending=true;send.disabled=true;feedback.textContent='Registrazione della richiesta in corso…';
   try {
     const verified=await refreshBusy(date.value);
     if(!verified) throw new Error('Disponibilità non verificata. Riprova.');
-    if(isPast(date.value,chosen) || !fitsHours(date.value,chosen,s[2]) || slotOverlaps(date.value,chosen,s[2])) {
+    if(isPast(date.value,chosen) || !fitsHours(date.value,chosen,total.minutes) || slotOverlaps(date.value,chosen,total.minutes)) {
       throw new Error('Orario non disponibile. Torna a scegliere un altro orario.');
     }
-    const start=slotStartMs(date.value,chosen),end=start+s[2]*60000;
+    const start=slotStartMs(date.value,chosen),end=start+total.minutes*60000;
     const candidates=(barberChoice.value==='first'?activeBarbers.map(b=>b.id):[Number(barberChoice.value)])
       .filter(id=>busyByBarber.has(id)&&!busyByBarber.get(id).some(x=>overlaps(start,end,x.start,x.end)));
     if(!candidates.length) throw new Error('Nessun barbiere disponibile a questo orario.');
     let result=null,assignedId=null,lastError=null;
     for(const id of candidates) {
       try {
-        result=await rpc('vertex_create_booking_by_barber',{
-          p_customer_name:name,p_customer_phone:phone,p_service_name:s[0],
-          p_day:date.value,p_time:chosen,p_barber_id:id
-        });
+        const common={p_customer_name:name,p_customer_phone:phone,p_day:date.value,p_time:chosen,p_barber_id:id};
+        result=indices.length===1
+          ? await rpc('vertex_create_booking_by_barber',{...common,p_service_name:services[indices[0]][0]})
+          : await rpc('vertex_create_group_booking_by_barber',{...common,p_service_names:indices.map(i=>services[i][0])});
         assignedId=id;break;
       } catch(err) {
         lastError=err;
@@ -498,7 +554,7 @@ send.addEventListener('click',async()=>{
   } finally {sending=false;}
 });
 newBooking.addEventListener('click',()=>{
-  busyRequestId++;completed=false;sending=false;chosen='';selectedDate='';serviceChosen=false;barberChoice.value='first';
+  busyRequestId++;completed=false;sending=false;chosen='';selectedDate='';serviceChosen=false;extraServices=[];barberChoice.value='first';renderGroup();
   date.value='';sel.value='0';$('customer').value='';$('phone').value='';
   send.disabled=false;send.textContent='RICHIEDI APPUNTAMENTO';newBooking.hidden=true;
   document.querySelector('[data-back="3"]').hidden=false;
