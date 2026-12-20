@@ -85,7 +85,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f6d7
 .group-person select{width:100%;padding:12px;border:1px solid #80643b;border-radius:9px;background:#171511;color:#f8f2e9;font:inherit}
 .group-booking button{margin:5px 0}
 #groupTotal{color:#f0d394;font-weight:700;white-space:pre-line}
-#groupContinue:disabled,#addPerson:disabled{opacity:.45;cursor:not-allowed}
+#addPerson:disabled{opacity:.45;cursor:not-allowed}
 </style>
 <style>
 .gestione-banner{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;background:linear-gradient(90deg,#b98842,#f5dc9b,#b98842);color:#100c07;text-align:center;font-size:13px;font-weight:800;letter-spacing:.2em}
@@ -104,14 +104,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f6d7
 <div class="wizard-step" data-step="1" hidden><h3>2. Scegli il barbiere</h3><p class="hint" id="selectedDay"></p><div id="barberChoices" class="barber-choices" role="group" aria-label="Scegli il barbiere"></div><select id="barberChoice" class="barber-choice" aria-label="Scegli il barbiere" hidden disabled><option>Caricamento barbieri...</option></select><p class="hint" id="barberStatus" role="status" aria-live="polite">Verifica disponibilità in corso…</p><button class="wizard-back" type="button" data-back="0">← Indietro al calendario</button></div>
 <div class="wizard-step" data-step="2" hidden><h3>3. Scegli l'orario</h3><p class="hint" id="selectedSlot"></p><div class="slotgrid" id="slots"></div><p class="hint" id="slotStatus" role="status" aria-live="polite"></p><button class="wizard-back" type="button" data-back="1">← Indietro ai barbieri</button></div>
 <div class="wizard-step" data-step="3" hidden><h3>4. Scegli il servizio</h3><div class="wizard-services" id="wizardServices"></div>
-<div id="groupBooking" class="group-booking" hidden>
+<p class="hint" id="serviceStatus" role="status" aria-live="polite"></p><select id="service" aria-label="Servizio" hidden></select><button class="wizard-back" type="button" data-back="2">← Indietro agli orari</button></div>
+<div class="wizard-step" data-step="4" hidden><h3>5. I tuoi dati</h3><label for="customer">Nome e cognome</label><input id="customer" maxlength="80" autocomplete="name" placeholder="Nome e cognome"><label for="phone">Numero di telefono</label><input id="phone" type="tel" autocomplete="tel" placeholder="Il tuo numero"><div id="groupBooking" class="group-booking" hidden>
   <div id="groupPeople"></div>
   <button type="button" class="wizard-back" id="addPerson">+ Aggiungi un'altra persona</button>
   <p id="groupTotal" role="status" aria-live="polite"></p>
-  <button type="button" class="btn wizard-next" id="groupContinue">CONTINUA →</button>
 </div>
-<p class="hint" id="serviceStatus" role="status" aria-live="polite"></p><select id="service" aria-label="Servizio" hidden></select><button class="wizard-back" type="button" data-back="2">← Indietro agli orari</button></div>
-<div class="wizard-step" data-step="4" hidden><h3>5. I tuoi dati</h3><label for="customer">Nome e cognome</label><input id="customer" maxlength="80" autocomplete="name" placeholder="Nome e cognome"><label for="phone">Numero di telefono</label><input id="phone" type="tel" autocomplete="tel" placeholder="Il tuo numero"><button class="btn wizard-next" type="button" id="toSummary">CONTINUA →</button><button class="wizard-back" type="button" data-back="3">← Indietro al servizio</button></div>
+<button class="btn wizard-next" type="button" id="toSummary">CONTINUA →</button><button class="wizard-back" type="button" data-back="3">← Indietro al servizio</button></div>
 <div class="wizard-step" data-step="5" hidden><h3>6. Riepilogo della richiesta</h3><div class="wizard-summary" id="bookingSummary"></div><button class="btn wizard-next" id="send" type="button">RICHIEDI APPUNTAMENTO</button><button class="btn secondary" id="newBooking" type="button" hidden>NUOVA PRENOTAZIONE</button><button class="wizard-back" type="button" data-back="4">← Modifica i dati</button><p class="hint">La richiesta blocca provvisoriamente l’orario fino alla risposta del salone. Riceverai la conferma direttamente dal salone.</p></div>
 <p id="feedback" role="status" aria-live="polite"></p></div></section><section class="wrap" id="dove"><h2 class="sectiontitle">Dove siamo</h2><div class="details"><div class="info"><h3>VERTEX by HAMMAMI</h3><p>Via Terraglio 111<br>Frescada di Preganziol (TV), Italia</p><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=VERTEX%20by%20HAMMAMI&amp;query_place_id=ChIJ46O6CplJeUcRbBb5pm9VDqM" target="_blank" rel="noopener">APRI GOOGLE MAPS</a><p>Tel: <a href="tel:+393519552323">351 955 2323</a><br>Instagram: <a href="https://www.instagram.com/vertex_hammami/" target="_blank" rel="noopener">@vertex_hammami</a></p></div><div class="info"><h3>Orari di apertura</h3><p>Lunedì – Giovedì: 09:00 – 20:00<br>Venerdì: 09:00 – 12:00 / 14:30 – 20:00<br>Sabato: 09:00 – 20:00<br>Domenica: 09:00 – 17:00</p><p>Appuntamenti su conferma</p></div></div></section></main><footer><div class="gestione-footer">Nuova gestione</div><strong>VERTEX by HAMMAMI</strong><p>Eleganza in ogni taglio · Frescada di Preganziol</p><small>© <span id="year"></span> VERTEX · Tutti i diritti riservati</small></footer><a class="floating" href="https://wa.me/393519552323" target="_blank" rel="noopener">WhatsApp ↗</a><script>
 'use strict';
@@ -281,7 +280,7 @@ services.forEach((s,i) => {
   btn.addEventListener('click', () => {
     if (btn.disabled || sending || completed) return;
     sel.value=String(i); serviceChosen=true;
-    renderGroup(); updateServiceOptions();
+    renderGroup(); updateServiceOptions(); showStep(4);
   });
   serviceCards.append(btn);
 });
@@ -422,14 +421,12 @@ function updateGroupTotal() {
   $('groupTotal').textContent='Totale: '+total.price.toLocaleString('it-IT',{style:'currency',currency:'EUR'})+' · '+total.minutes+' min'
     +(extraServices.some(i=>i===null)?' Scegli il servizio per ogni persona.':!groupAvailable()?' La durata richiede un altro orario. Scegli una fascia disponibile.':'');
   $('addPerson').disabled=extraServices.length>=2;
-  $('groupContinue').disabled=!groupAvailable();
 }
 $('addPerson').addEventListener('click',()=>{if(extraServices.length<2){extraServices.push(null);renderGroup();}});
-$('groupContinue').addEventListener('click',()=>{if(groupAvailable())showStep(4);else updateGroupTotal();});
 function updateServiceOptions() {
   let count=0;
   serviceCards.querySelectorAll('button[data-service-index]').forEach(btn=>{
-    const duration=totalFor(selectedServices(Number(btn.dataset.serviceIndex))).minutes;
+    const duration=services[Number(btn.dataset.serviceIndex)][2];
     const available=availabilityVerified && chosen && fitsHours(date.value,chosen,duration)
       && !slotOverlaps(date.value,chosen,duration) && !isPast(date.value,chosen);
     btn.disabled=!available;
